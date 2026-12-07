@@ -70,7 +70,7 @@ Send it on every request to that service. The token is the identity; what the re
 
 ## 4. Recover
 
-A token is **ephemeral**: five minutes. Long agent tasks outlive them, so a 401 partway through is routine, not a failure. Read the response to tell the cases apart:
+A token is **ephemeral**. Use `expires_in` or `expires_at` from `get_token` to determine when it expires. Long agent tasks outlive them, so a 401 partway through is routine, not a failure. Read the response to tell the cases apart:
 
 ### 401, no `ACCOUNT_REQUIRED` in the body
 
