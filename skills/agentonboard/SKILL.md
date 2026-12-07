@@ -6,7 +6,7 @@ license: MIT
 
 # AgentOnboard
 
-AgentOnboard is identity for AI agents. The AgentOnboard Remote MCP server exchanges the user's API key for a **5-minute token scoped to one domain**. The partner's server verifies that token locally against public keys — AgentOnboard is not in the request path.
+AgentOnboard is identity for AI agents. The AgentOnboard Remote MCP server exchanges the user's API key for a **short-lived token scoped to one domain**. The partner's server verifies that token locally against public keys — AgentOnboard is not in the request path.
 
 You send it like any other Bearer token. Four steps, plus the recovery branches.
 
@@ -52,7 +52,7 @@ The tool returns structured JSON in text content:
 }
 ```
 
-Extract the `token` string.
+Extract the `token` string. The API Key belongs to an Agent. Apps may use its immutable `agent_id` for per-Agent permissions; `agent_name` is a display name and can change. The verified email identifies the User.
 
 **The audience is a bare hostname.** `get_token` automatically normalizes input hostnames (e.g. `https://api.notes.com/v1` normalizes to `api.notes.com`).
  
@@ -101,5 +101,5 @@ Call the `whoami` MCP tool (no parameters) to verify your connected account emai
 ## Security Rules
 
 - The master key never enters your context and never reaches a partner.
-- The 5-minute session token is disposable output scoped to one domain; never send a token minted for `domain-a.com` to `domain-b.com`.
+- The Agent Identity Token is disposable output scoped to one domain; never send a token minted for `domain-a.com` to `domain-b.com`.
 - Never write the API key or token to a repository commit or persistent log file.
