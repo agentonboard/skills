@@ -23,14 +23,15 @@ Both locations are in use. Try the first, then the second.
 
 **A 404 or any non-200 means the service is not an AgentOnboard partner.** Say so and stop: report the domain, tell the user this service does not accept AgentOnboard, and ask how they want to authenticate. Do not mint a token for it, and do not retry the fetch.
 
-**A 200 means it is a partner.** Read two things off the file:
+**A 200 means it is a partner.** Read three things off the file:
 
 - **`Audience`** — the domain string, verbatim (e.g. `notes.com`). Pass this to `get_token`.
-- **The signup instruction** in `## Endpoints` or the rejection table. Account creation is an optional feature for partners: some support agent signup and publish a dedicated endpoint (like `POST /api/signup`), while others do not and serve existing users only via a human connect or registration URL. Read it now so you do not have to fetch `auth.md` again when rejected.
+- **Endpoints or spec link** in `## Endpoints` — either inline routes or a link to an **OpenAPI Spec** (`openapi.json`, `openapi.yaml`) or **UTCP Manual** (`utcp.json`, `/utcp`, `/.well-known/utcp`). If a spec URL is linked, fetch it for exact paths, methods, and JSON schemas before calling; for large specs, filter locally (e.g. with `jq` or `grep` by path or tag) instead of reading the whole file into context.
+- **The signup instruction** in `## When a request is rejected` (or `## Endpoints`). Account creation is optional: some partners publish an agent signup endpoint (like `POST /api/signup`), while others serve existing users only via a human connect URL. Read it now so you do not have to fetch `auth.md` again when rejected.
 
 **When `Audience` is absent**, derive the bare hostname of the service you are actually calling. A token minted for the wrong hostname is rejected with `AUDIENCE_MISMATCH`.
 
-**Done when** you hold an audience — a bare hostname — or you have reported the domain as a non-partner.
+**Done when** you hold an audience (a bare hostname) plus the target endpoint shape—or you have reported the domain as a non-partner.
 
 ## 2. Mint
 
@@ -76,7 +77,7 @@ A token is **ephemeral**: five minutes. Long agent tasks outlive them, so a 401 
 
 The token is stale. Re-mint by calling `get_token` again and retry **once**.
 
-If the retried call is also 401, the credential is not the problem. Report the status and the response body to the user and stop retrying.
+If the retried call is also 401, stop and report the status and response body to the user.
 
 ### `ACCOUNT_REQUIRED` (HTTP 401 or 403)
 
@@ -84,7 +85,7 @@ If the retried call is also 401, the credential is not the problem. Report the s
 
 Check what the partner published in `auth.md`:
 
-- **Partner publishes an agent signup endpoint** (e.g. `POST /api/signup`): call it using the same bearer token, following the request shape in `auth.md`. On success, retry the original request **once**. If the signup call fails or the retried request still returns `ACCOUNT_REQUIRED`, stop and report the error to the user — do not retry in a loop.
+- **Partner publishes an agent signup endpoint** (e.g. `POST /api/signup`): call it using the same bearer token, following the request shape in `auth.md` (or the linked spec). On success, retry the original request **once**; if the signup call fails or the retried request still returns `ACCOUNT_REQUIRED`, stop and report the error to the user.
 - **Partner requires human connection or registration** (names a connect/signup URL, or publishes no agent signup endpoint): tell the user in one message which service was called, that their email is not yet an account there, and the URL from `auth.md`. Then wait for the human.
 
 ### 401 on `get_token` or Missing Tool
