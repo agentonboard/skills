@@ -99,6 +99,8 @@ The AgentOnboard Remote MCP server is not connected or the API key is invalid/re
 
 Call the `whoami` MCP tool (no parameters) to verify your connected account email and key prefix.
 
+When the user asks to manage their AgentOnboard account, AI Agents, API Keys, Domain rules, activity, alerts, or settings from the terminal, read [CLI Reference](references/cli.md).
+
 ## Security Rules
 
 - The master key never enters your context and never reaches a partner.
